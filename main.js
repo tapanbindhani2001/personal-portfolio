@@ -64,66 +64,73 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  document.querySelectorAll('.bento-card').forEach(card => {
-    card.addEventListener('mousemove', e => {
-      const rect = card.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      card.style.setProperty('--mouse-x', `${x}px`);
-      card.style.setProperty('--mouse-y', `${y}px`);
+  if (hasFinePointer && !prefersReducedMotion) {
+    document.querySelectorAll('.bento-card').forEach(card => {
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        card.style.setProperty('--mouse-x', `${x}px`);
+        card.style.setProperty('--mouse-y', `${y}px`);
 
-      if (hasFinePointer && !prefersReducedMotion) {
         const rotateY = ((x / rect.width) - 0.5) * 4;
         const rotateX = ((y / rect.height) - 0.5) * -4;
         card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
-      }
-    });
+      });
 
-    card.addEventListener('mouseleave', () => {
-      card.style.transform = '';
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
     });
-  });
+  }
 
-  // ── 5. Scroll Progress Bar & Back to Top ──────────────────
+  // ── 5. Scroll Progress Bar, Back to Top & Active Nav ──────
   const progressBar = document.getElementById('scroll-progress');
   const backToTopBtn = document.getElementById('back-to-top');
+  const navLinks = Array.from(document.querySelectorAll('.nav-link'));
+  const observedSections = document.querySelectorAll('section[id], header[id]');
 
-  window.addEventListener('scroll', () => {
-    const scrollTop = window.scrollY;
-    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-    const scrollPercent = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+  function setActiveNav(id) {
+    navLinks.forEach(link => {
+      link.classList.toggle('active', link.getAttribute('href') === `#${id}`);
+    });
+  }
 
-    if (progressBar) {
-      progressBar.style.width = `${scrollPercent}%`;
-    }
-
-    if (backToTopBtn) {
-      if (scrollTop > 450) {
-        backToTopBtn.classList.add('show');
-      } else {
-        backToTopBtn.classList.remove('show');
-      }
-    }
-
-    // Active Nav Link on Scroll
-    const sections = document.querySelectorAll('section[id], header[id]');
-    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
-    if (atBottom) {
-      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-      document.querySelector('.nav-link[href="#contact"]')?.classList.add('active');
-    } else {
-      const scrollPos = window.scrollY + 200;
-      sections.forEach(section => {
-        const top = section.offsetTop;
-        const height = section.offsetHeight;
-        const id = section.getAttribute('id');
-        if (scrollPos >= top && scrollPos < top + height) {
-          document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-          const navLink = document.querySelector(`.nav-link[href="#${id}"]`);
-          navLink?.classList.add('active');
+  if ('IntersectionObserver' in window && observedSections.length) {
+    const navObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          setActiveNav(entry.target.id);
         }
       });
-    }
+    }, { rootMargin: '-35% 0px -55% 0px', threshold: 0 });
+    observedSections.forEach(section => navObserver.observe(section));
+  }
+
+  let cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  window.addEventListener('resize', () => {
+    cachedDocHeight = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+  }, { passive: true });
+
+  let scrollTicking = false;
+  window.addEventListener('scroll', () => {
+    if (scrollTicking) return;
+    scrollTicking = true;
+    requestAnimationFrame(() => {
+      const scrollTop = window.scrollY;
+      const ratio = Math.min(1, Math.max(0, scrollTop / cachedDocHeight));
+
+      if (progressBar) {
+        progressBar.style.transform = `scaleX(${ratio})`;
+      }
+      if (backToTopBtn) {
+        backToTopBtn.classList.toggle('show', scrollTop > 450);
+      }
+      if (scrollTop + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        setActiveNav('contact');
+      }
+      scrollTicking = false;
+    });
   }, { passive: true });
 
   backToTopBtn?.addEventListener('click', () => {
@@ -528,17 +535,19 @@ document.addEventListener('DOMContentLoaded', () => {
       clearProps: 'all'
     });
 
+    const isMobile = window.innerWidth < 768;
+
     // Section headers smooth reveal
     document.querySelectorAll('.section-header').forEach(header => {
       gsap.from(header, {
         scrollTrigger: {
           trigger: header,
-          start: 'top 90%',
+          start: 'top 96%',
           toggleActions: 'play none none none'
         },
         opacity: 0,
-        y: 22,
-        duration: 0.65,
+        y: isMobile ? 12 : 20,
+        duration: isMobile ? 0.35 : 0.55,
         ease: 'power2.out',
         clearProps: 'all'
       });
@@ -549,13 +558,13 @@ document.addEventListener('DOMContentLoaded', () => {
       gsap.from(grid.querySelectorAll('.bento-card'), {
         scrollTrigger: {
           trigger: grid,
-          start: 'top 88%',
+          start: 'top 96%',
           toggleActions: 'play none none none'
         },
         opacity: 0,
-        y: 28,
-        stagger: 0.08,
-        duration: 0.7,
+        y: isMobile ? 14 : 24,
+        stagger: isMobile ? 0.04 : 0.06,
+        duration: isMobile ? 0.35 : 0.55,
         ease: 'power2.out',
         clearProps: 'all'
       });
@@ -565,12 +574,12 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.from('.timeline-card', {
       scrollTrigger: {
         trigger: '.timeline-wrap',
-        start: 'top 85%',
+        start: 'top 95%',
         toggleActions: 'play none none none'
       },
       opacity: 0,
-      x: -30,
-      duration: 0.85,
+      x: isMobile ? -12 : -24,
+      duration: isMobile ? 0.35 : 0.65,
       ease: 'power3.out',
       clearProps: 'all'
     });

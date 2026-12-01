@@ -112,12 +112,15 @@ img {
   position: fixed;
   top: 0;
   left: 0;
-  width: 0%;
+  width: 100%;
   height: 3px;
   background: var(--gradient-brand);
   z-index: 10000;
-  box-shadow: 0 0 12px rgba(6, 182, 212, 0.8);
-  transition: width 0.1s linear;
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.7);
+  transform: scaleX(0);
+  transform-origin: left center;
+  will-change: transform;
+  pointer-events: none;
 }
 
 /* ── Subtle Background Mesh Grid & Glow Orbs ── */
@@ -137,25 +140,24 @@ img {
 
 .ambient-glow {
   position: fixed;
-  width: 600px;
-  height: 600px;
+  width: 640px;
+  height: 640px;
   border-radius: 50%;
-  filter: blur(140px);
   pointer-events: none;
   z-index: -1;
-  opacity: 0.45;
-  transition: opacity 0.5s ease;
+  opacity: 0.38;
+  will-change: transform;
 }
 .ambient-purple {
-  top: -150px;
-  left: 10%;
-  background: radial-gradient(circle, #7c3aed 0%, transparent 70%);
+  top: -180px;
+  left: 8%;
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.55) 0%, rgba(124, 58, 237, 0.16) 40%, transparent 72%);
   animation: ambient-drift-1 18s ease-in-out infinite alternate;
 }
 .ambient-cyan {
-  top: 40%;
-  right: -100px;
-  background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
+  top: 38%;
+  right: -120px;
+  background: radial-gradient(circle, rgba(6, 182, 212, 0.5) 0%, rgba(6, 182, 212, 0.14) 40%, transparent 72%);
   animation: ambient-drift-2 22s ease-in-out infinite alternate;
 }
 
@@ -210,8 +212,8 @@ img {
 .bento-card {
   position: relative;
   background: var(--bg-card);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
   padding: 32px;
@@ -629,10 +631,9 @@ img {
 /* Background breathing ambient glow */
 .avatar-pulse-bg {
   position: absolute;
-  inset: -15px;
+  inset: -26px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(124, 58, 237, 0.45) 0%, rgba(6, 182, 212, 0.25) 50%, transparent 70%);
-  filter: blur(25px);
+  background: radial-gradient(circle, rgba(124, 58, 237, 0.35) 0%, rgba(6, 182, 212, 0.18) 45%, transparent 72%);
   animation: pulse-glow 4s ease-in-out infinite alternate;
   pointer-events: none;
 }
@@ -1287,6 +1288,36 @@ img {
    MOBILE RESPONSIVENESS
 ══════════════════════════════════════════ */
 @media (max-width: 960px) {
+  /* Eliminate heavy GPU blur compositing on mobile for 60/120fps scrolling */
+  .ambient-glow {
+    animation: none;
+    opacity: 0.28;
+    width: 420px;
+    height: 420px;
+  }
+  .bento-card {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(16, 22, 34, 0.92);
+  }
+  [data-theme="light"] .bento-card {
+    background: rgba(255, 255, 255, 0.96);
+  }
+  .navbar {
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+  }
+  .back-to-top,
+  .toast {
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+    background: rgba(16, 22, 34, 0.95);
+  }
+  [data-theme="light"] .back-to-top,
+  [data-theme="light"] .toast {
+    background: rgba(255, 255, 255, 0.97);
+  }
+
   .hero-grid {
     grid-template-columns: 1fr;
     text-align: center;
