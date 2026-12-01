@@ -535,54 +535,53 @@ document.addEventListener('DOMContentLoaded', () => {
       clearProps: 'all'
     });
 
-    const isMobile = window.innerWidth < 768;
+    // Keep below-the-fold sections immediately visible on mobile/touch so fast flick-scrolling never shows blank cards
+    const isDesktopPointer = window.innerWidth >= 960 && hasFinePointer;
+    if (isDesktopPointer) {
+      document.querySelectorAll('.section-header').forEach(header => {
+        gsap.from(header, {
+          scrollTrigger: {
+            trigger: header,
+            start: 'top 94%',
+            toggleActions: 'play none none none'
+          },
+          opacity: 0,
+          y: 20,
+          duration: 0.55,
+          ease: 'power2.out',
+          clearProps: 'all'
+        });
+      });
 
-    // Section headers smooth reveal
-    document.querySelectorAll('.section-header').forEach(header => {
-      gsap.from(header, {
+      document.querySelectorAll('.about-bento-grid, .skills-grid, .projects-grid, .contact-grid').forEach(grid => {
+        gsap.from(grid.querySelectorAll('.bento-card'), {
+          scrollTrigger: {
+            trigger: grid,
+            start: 'top 94%',
+            toggleActions: 'play none none none'
+          },
+          opacity: 0,
+          y: 22,
+          stagger: 0.06,
+          duration: 0.55,
+          ease: 'power2.out',
+          clearProps: 'all'
+        });
+      });
+
+      gsap.from('.timeline-card', {
         scrollTrigger: {
-          trigger: header,
-          start: 'top 96%',
+          trigger: '.timeline-wrap',
+          start: 'top 94%',
           toggleActions: 'play none none none'
         },
         opacity: 0,
-        y: isMobile ? 12 : 20,
-        duration: isMobile ? 0.35 : 0.55,
-        ease: 'power2.out',
+        x: -24,
+        duration: 0.65,
+        ease: 'power3.out',
         clearProps: 'all'
       });
-    });
-
-    // Bento Cards Scroll Stagger with clean post-animation reset
-    document.querySelectorAll('.about-bento-grid, .skills-grid, .projects-grid, .contact-grid').forEach(grid => {
-      gsap.from(grid.querySelectorAll('.bento-card'), {
-        scrollTrigger: {
-          trigger: grid,
-          start: 'top 96%',
-          toggleActions: 'play none none none'
-        },
-        opacity: 0,
-        y: isMobile ? 14 : 24,
-        stagger: isMobile ? 0.04 : 0.06,
-        duration: isMobile ? 0.35 : 0.55,
-        ease: 'power2.out',
-        clearProps: 'all'
-      });
-    });
-
-    // Timeline cards
-    gsap.from('.timeline-card', {
-      scrollTrigger: {
-        trigger: '.timeline-wrap',
-        start: 'top 95%',
-        toggleActions: 'play none none none'
-      },
-      opacity: 0,
-      x: isMobile ? -12 : -24,
-      duration: isMobile ? 0.35 : 0.65,
-      ease: 'power3.out',
-      clearProps: 'all'
-    });
+    }
   }
 
 });
