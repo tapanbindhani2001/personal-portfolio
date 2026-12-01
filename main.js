@@ -36,7 +36,30 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── 3. Unified Single-Row Navbar ──────────────────────────
   // Nav links are always accessible in a single horizontal row across all screen sizes.
 
-  // ── 4. Mouse-Follow Spotlight Physics on Bento Cards ──────
+  // ── 4. Mouse-Follow Spotlight, Subtle 3D Tilt & Cursor Aura ─
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const hasFinePointer = window.matchMedia('(pointer: fine)').matches;
+
+  const cursorGlow = document.getElementById('cursor-glow');
+  if (cursorGlow && hasFinePointer && !prefersReducedMotion) {
+    let mouseX = 0, mouseY = 0, glowFrame = null;
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorGlow.style.opacity = '1';
+      if (!glowFrame) {
+        glowFrame = requestAnimationFrame(() => {
+          cursorGlow.style.left = `${mouseX}px`;
+          cursorGlow.style.top = `${mouseY}px`;
+          glowFrame = null;
+        });
+      }
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => {
+      cursorGlow.style.opacity = '0';
+    });
+  }
+
   document.querySelectorAll('.bento-card').forEach(card => {
     card.addEventListener('mousemove', e => {
       const rect = card.getBoundingClientRect();
@@ -44,6 +67,16 @@ document.addEventListener('DOMContentLoaded', () => {
       const y = e.clientY - rect.top;
       card.style.setProperty('--mouse-x', `${x}px`);
       card.style.setProperty('--mouse-y', `${y}px`);
+
+      if (hasFinePointer && !prefersReducedMotion) {
+        const rotateY = ((x / rect.width) - 0.5) * 4;
+        const rotateX = ((y / rect.height) - 0.5) * -4;
+        card.style.transform = `perspective(900px) rotateX(${rotateX.toFixed(2)}deg) rotateY(${rotateY.toFixed(2)}deg) translateY(-4px)`;
+      }
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = '';
     });
   });
 
@@ -75,9 +108,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const top = section.offsetTop;
       const height = section.offsetHeight;
       const id = section.getAttribute('id');
-      const navLink = document.querySelector(`.nav-link[href="#${id}"]`);
       if (scrollPos >= top && scrollPos < top + height) {
         document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+        const navLink = document.querySelector(`.nav-link[href="#${id}"]`);
         navLink?.classList.add('active');
       }
     });
@@ -150,12 +183,12 @@ document.addEventListener('DOMContentLoaded', () => {
     }, 2500);
   }
 
-  document.querySelectorAll('.copy-pill-btn').forEach(btn => {
+  document.querySelectorAll('.copy-pill-btn[data-copy]').forEach(btn => {
     btn.addEventListener('click', e => {
-      e.preventDefault();
-      e.stopPropagation();
       const copyVal = btn.dataset.copy;
       if (!copyVal) return;
+      e.preventDefault();
+      e.stopPropagation();
 
       if (navigator.clipboard && window.isSecureContext) {
         navigator.clipboard.writeText(copyVal).then(() => {
@@ -190,6 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'InspyreD — Security Orchestration Platform',
       subtitle: 'AI-Driven Automated Penetration Testing & Vulnerability Mapping',
       overview: 'InspyreD coordinates Large Language Models (LLMs) with host security binaries to execute autonomous, multi-phase vulnerability assessments with continuous feedback loops.',
+      flow: ['User Goal', 'LLM Planner', 'Temporal Engine', 'MCP Tools', 'Postgres Graph'],
       arch: `[User Goal] ──> [LLM Planner] ──> [Temporal Workflow Engine]
                                       │
                   ┌───────────────────┴───────────────────┐
@@ -209,6 +243,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'LifeOS — All-in-One Productivity Platform',
       subtitle: 'Unified Personal Operating System with Calendar, Tasks, Finances & AI',
       overview: 'Full-stack productivity ecosystem bringing together calendar events, task boards, habit streaks, expense tracking, document vault, and an embedded AI assistant across web and mobile clients.',
+      flow: ['React / Mobile', 'JWT Security Filter', 'Spring Boot API', 'PostgreSQL + AWS'],
       arch: `[React Web / React Native] ──> [Spring Security + JWT Filter]
                                             │
                                             ▼
@@ -228,6 +263,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'VynexBank — Banking Microservices',
       subtitle: 'High-Resilience Distributed Banking Architecture with Service Discovery',
       overview: 'Production-grade distributed banking management platform built on Spring Boot microservices, demonstrating API Gateway routing, Eureka service discovery, and containerized clustering.',
+      flow: ['React UI', 'API Gateway', 'Eureka Registry', 'Core Microservices', 'PostgreSQL'],
       arch: `[React Banking Dashboard] ──> [Spring Cloud API Gateway]
                                            │
                      ┌─────────────────────┼─────────────────────┐
@@ -250,6 +286,7 @@ document.addEventListener('DOMContentLoaded', () => {
       title: 'VYP — Verify Your Provider',
       subtitle: 'Enterprise Healthcare Credentialing & Verification Pipeline',
       overview: 'Enterprise data pipeline screening healthcare provider credentials from SFTP/MongoDB across diverse external REST verification endpoints, powered by an asynchronous RabbitMQ queue engine.',
+      flow: ['SFTP / MongoDB', 'Validator Svc', 'RabbitMQ Bus', 'Verifier Workers', 'PDF / XML / CSV'],
       arch: `[SFTP / MongoDB Records] ──> [Validator Service] ──> [RabbitMQ Event Bus]
                                                                │
                                                                ▼
@@ -261,7 +298,7 @@ document.addEventListener('DOMContentLoaded', () => {
                                                   (PDF / XML / CSV)`,
       challenges: [
         '<strong>Asynchronous Event Pipeline:</strong> Decoupled high-volume screening batches with RabbitMQ message queues to handle rate-limited third-party endpoints.',
-        '<strong>Distributed Execution Locking:</strong> Imployed ShedLock across clustered microservice instances to prevent duplicate batch task runs.',
+        '<strong>Distributed Execution Locking:</strong> Employed ShedLock across clustered microservice instances to prevent duplicate batch task runs.',
         '<strong>Database Versioning:</strong> Maintained production schema evolutions and rollback scripts cleanly with Liquibase changelogs.'
       ],
       tech: ['Java', 'Spring Boot 2.7', 'RabbitMQ', 'PostgreSQL', 'MongoDB', 'Liquibase', 'ShedLock', 'Docker', 'Jenkins', 'Gradle']
@@ -278,6 +315,11 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const techPills = data.tech.map(t => `<span class="tech-pill">${t}</span>`).join('');
     const challengeItems = data.challenges.map(c => `<li>${c}</li>`).join('');
+    const flowNodes = (data.flow || []).map((node, idx, arr) => {
+      const delay = `${idx * 0.08}s`;
+      const connector = idx < arr.length - 1 ? '<span class="arch-connector" aria-hidden="true"></span>' : '';
+      return `<span class="arch-node" style="animation-delay:${delay}">${node}</span>${connector}`;
+    }).join('');
 
     modalContent.innerHTML = `
       <div style="margin-bottom: 20px;">
@@ -294,6 +336,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <i data-lucide="git-branch" style="width:16px;height:16px;color:var(--primary-light);"></i>
         <span>System Topology Flow</span>
       </h4>
+      <div class="arch-pipeline">${flowNodes}</div>
       <pre class="arch-box">${data.arch}</pre>
 
       <h4 style="font-size:0.95rem;font-weight:700;margin-top:20px;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
@@ -345,29 +388,108 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // ── 9. GSAP Smooth Stagger Animations ─────────────────────
-  if (window.gsap && window.ScrollTrigger) {
+  // ── 9. Animated Metric Counters ───────────────────────────
+  const counterEls = document.querySelectorAll('.stat-val[data-count]');
+  if (counterEls.length && 'IntersectionObserver' in window) {
+    const countObserver = new IntersectionObserver((entries, observer) => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        const el = entry.target;
+        const target = parseInt(el.dataset.count || '0', 10);
+        const suffix = el.dataset.suffix || '';
+        observer.unobserve(el);
+
+        if (prefersReducedMotion || target <= 0) {
+          el.textContent = `${target}${suffix}`;
+          return;
+        }
+
+        const duration = 900;
+        const start = performance.now();
+        function step(now) {
+          const progress = Math.min((now - start) / duration, 1);
+          const eased = 1 - Math.pow(1 - progress, 3);
+          el.textContent = `${Math.round(target * eased)}${suffix}`;
+          if (progress < 1) requestAnimationFrame(step);
+        }
+        requestAnimationFrame(step);
+      });
+    }, { threshold: 0.4 });
+
+    counterEls.forEach(el => countObserver.observe(el));
+  }
+
+  // ── 10. Interactive Mini Backend Terminal ─────────────────
+  const terminalOutput = document.getElementById('mini-terminal-output');
+  const terminalTabs = document.querySelectorAll('.t-tab[data-cmd]');
+  const terminalSnippets = {
+    whoami: `$ whoami --verbose\nname: "Tapan Bindhani"\nrole: "Backend Software Engineer"\nbase: "Bengaluru, IN"\nfocus: ["Java/Spring", "Go", "Distributed Systems"]`,
+    stack: `$ ./stack --core\nlangs:   Java 21, Go, SQL\nruntime: Spring Boot, Temporal.io\nqueues:  RabbitMQ, NATS, Redis\ninfra:   Docker, PostgreSQL, AWS`,
+    status: `$ curl -s /api/health\nHTTP/2 200 OK\nstatus:  "AVAILABLE_FOR_ROLES"\nlatency: 12ms | uptime: 99.98%\nrelocate: true`
+  };
+  let terminalTimer = null;
+
+  function renderTerminalCommand(cmd) {
+    if (!terminalOutput) return;
+    const text = terminalSnippets[cmd] || terminalSnippets.whoami;
+    clearInterval(terminalTimer);
+
+    if (prefersReducedMotion) {
+      terminalOutput.textContent = text;
+      return;
+    }
+
+    let idx = 0;
+    terminalOutput.textContent = '';
+    terminalTimer = setInterval(() => {
+      idx += 3;
+      terminalOutput.textContent = text.slice(0, idx);
+      if (idx >= text.length) {
+        clearInterval(terminalTimer);
+      }
+    }, 16);
+  }
+
+  if (terminalOutput) {
+    renderTerminalCommand('whoami');
+    terminalTabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        terminalTabs.forEach(t => {
+          t.classList.remove('active');
+          t.setAttribute('aria-selected', 'false');
+        });
+        tab.classList.add('active');
+        tab.setAttribute('aria-selected', 'true');
+        renderTerminalCommand(tab.dataset.cmd);
+      });
+    });
+  }
+
+  // ── 11. GSAP Smooth Stagger Animations ────────────────────
+  if (window.gsap && window.ScrollTrigger && !prefersReducedMotion) {
     gsap.registerPlugin(ScrollTrigger);
 
     // Hero entrance
     gsap.from('.hero-headline, .hero-tagline, .hero-type-wrap, .hero-bio, .hero-actions, .hero-social-row', {
       opacity: 0,
       y: 30,
-      stagger: 0.1,
-      duration: 0.9,
-      ease: 'power3.out'
+      stagger: 0.09,
+      duration: 0.85,
+      ease: 'power3.out',
+      clearProps: 'all'
     });
 
     gsap.from('.hero-avatar-wrap', {
       opacity: 0,
       scale: 0.9,
-      duration: 1.1,
+      duration: 1.0,
       ease: 'power3.out',
-      delay: 0.2
+      delay: 0.15,
+      clearProps: 'all'
     });
 
     // Bento Cards Scroll Stagger with clean post-animation reset
-    document.querySelectorAll('.about-bento-grid, .skills-grid, .projects-grid').forEach(grid => {
+    document.querySelectorAll('.about-bento-grid, .skills-grid, .projects-grid, .contact-grid').forEach(grid => {
       gsap.from(grid.querySelectorAll('.bento-card'), {
         scrollTrigger: {
           trigger: grid,
@@ -387,12 +509,14 @@ document.addEventListener('DOMContentLoaded', () => {
     gsap.from('.timeline-card', {
       scrollTrigger: {
         trigger: '.timeline-wrap',
-        start: 'top 85%'
+        start: 'top 85%',
+        toggleActions: 'play none none none'
       },
       opacity: 0,
       x: -30,
-      duration: 0.9,
-      ease: 'power3.out'
+      duration: 0.85,
+      ease: 'power3.out',
+      clearProps: 'all'
     });
   }
 
