@@ -13,6 +13,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ── 2. Theme Toggling (Dark / Light) ──────────────────────
   const html = document.documentElement;
   const themeToggleBtn = document.getElementById('theme-toggle');
+  const themeColorMeta = document.querySelector('meta[name="theme-color"]');
   const savedTheme = localStorage.getItem('portfolio-theme') || 'dark';
   html.setAttribute('data-theme', savedTheme);
   updateThemeIcon(savedTheme);
@@ -26,6 +27,9 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   function updateThemeIcon(theme) {
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme === 'dark' ? '#07090e' : '#f8fafc');
+    }
     if (!themeToggleBtn) return;
     themeToggleBtn.innerHTML = theme === 'dark'
       ? '<i data-lucide="sun"></i>'
@@ -103,17 +107,23 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Active Nav Link on Scroll
     const sections = document.querySelectorAll('section[id], header[id]');
-    const scrollPos = window.scrollY + 200;
-    sections.forEach(section => {
-      const top = section.offsetTop;
-      const height = section.offsetHeight;
-      const id = section.getAttribute('id');
-      if (scrollPos >= top && scrollPos < top + height) {
-        document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
-        const navLink = document.querySelector(`.nav-link[href="#${id}"]`);
-        navLink?.classList.add('active');
-      }
-    });
+    const atBottom = window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 24;
+    if (atBottom) {
+      document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+      document.querySelector('.nav-link[href="#contact"]')?.classList.add('active');
+    } else {
+      const scrollPos = window.scrollY + 200;
+      sections.forEach(section => {
+        const top = section.offsetTop;
+        const height = section.offsetHeight;
+        const id = section.getAttribute('id');
+        if (scrollPos >= top && scrollPos < top + height) {
+          document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+          const navLink = document.querySelector(`.nav-link[href="#${id}"]`);
+          navLink?.classList.add('active');
+        }
+      });
+    }
   }, { passive: true });
 
   backToTopBtn?.addEventListener('click', () => {
@@ -325,30 +335,30 @@ document.addEventListener('DOMContentLoaded', () => {
       <div style="margin-bottom: 20px;">
         <span class="project-badge badge-pro" style="margin-bottom:8px;display:inline-block;">Architecture Deep-Dive</span>
         <h2 style="font-size:1.6rem;font-weight:800;letter-spacing:-0.5px;margin-bottom:4px;">${data.title}</h2>
-        <p style="font-family:var(--font-mono);font-size:0.85rem;color:var(--accent-light);">${data.subtitle}</p>
+        <p class="modal-subtitle">${data.subtitle}</p>
       </div>
 
       <div style="font-size:0.92rem;color:var(--text-muted);line-height:1.75;margin-bottom:18px;">
         ${data.overview}
       </div>
 
-      <h4 style="font-size:0.95rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
-        <i data-lucide="git-branch" style="width:16px;height:16px;color:var(--primary-light);"></i>
+      <h4 class="modal-section-heading">
+        <i data-lucide="git-branch" class="modal-icon-primary" style="width:16px;height:16px;"></i>
         <span>System Topology Flow</span>
       </h4>
       <div class="arch-pipeline">${flowNodes}</div>
       <pre class="arch-box">${data.arch}</pre>
 
-      <h4 style="font-size:0.95rem;font-weight:700;margin-top:20px;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
-        <i data-lucide="zap" style="width:16px;height:16px;color:var(--amber);"></i>
+      <h4 class="modal-section-heading" style="margin-top:20px;">
+        <i data-lucide="zap" class="modal-icon-amber" style="width:16px;height:16px;"></i>
         <span>Engineering Challenges &amp; Solutions</span>
       </h4>
       <ul class="timeline-points" style="padding-left:18px;margin-bottom:20px;">
         ${challengeItems}
       </ul>
 
-      <h4 style="font-size:0.95rem;font-weight:700;margin-bottom:8px;display:flex;align-items:center;gap:6px;">
-        <i data-lucide="layers" style="width:16px;height:16px;color:var(--accent-light);"></i>
+      <h4 class="modal-section-heading">
+        <i data-lucide="layers" class="modal-icon-accent" style="width:16px;height:16px;"></i>
         <span>Tech Stack</span>
       </h4>
       <div class="skill-tag-cloud" style="margin-top:8px;">
@@ -358,12 +368,14 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (window.lucide) lucide.createIcons();
     modalBackdrop.classList.add('open');
+    modalBackdrop.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
   }
 
   function closeModal() {
     if (!modalBackdrop) return;
     modalBackdrop.classList.remove('open');
+    modalBackdrop.setAttribute('aria-hidden', 'true');
     document.body.style.overflow = '';
   }
 
@@ -429,13 +441,38 @@ document.addEventListener('DOMContentLoaded', () => {
   };
   let terminalTimer = null;
 
+  function formatTerminalHtml(raw) {
+    const escaped = raw
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+    return escaped
+      .split('\n')
+      .map(line => {
+        if (line.startsWith('$ ')) {
+          return `<span class="t-prompt">${line}</span>`;
+        }
+        if (line.startsWith('HTTP/2 200 OK')) {
+          return `<span class="t-ok">${line}</span>`;
+        }
+        const colonIdx = line.indexOf(':');
+        if (colonIdx > 0) {
+          const key = line.slice(0, colonIdx + 1);
+          const val = line.slice(colonIdx + 1);
+          return `<span class="t-key">${key}</span><span class="t-val">${val}</span>`;
+        }
+        return line;
+      })
+      .join('\n') + '<span class="t-cursor" aria-hidden="true"></span>';
+  }
+
   function renderTerminalCommand(cmd) {
     if (!terminalOutput) return;
     const text = terminalSnippets[cmd] || terminalSnippets.whoami;
     clearInterval(terminalTimer);
 
     if (prefersReducedMotion) {
-      terminalOutput.textContent = text;
+      terminalOutput.innerHTML = formatTerminalHtml(text);
       return;
     }
 
@@ -443,9 +480,12 @@ document.addEventListener('DOMContentLoaded', () => {
     terminalOutput.textContent = '';
     terminalTimer = setInterval(() => {
       idx += 3;
-      terminalOutput.textContent = text.slice(0, idx);
+      const slice = text.slice(0, idx);
       if (idx >= text.length) {
         clearInterval(terminalTimer);
+        terminalOutput.innerHTML = formatTerminalHtml(text);
+      } else {
+        terminalOutput.textContent = slice;
       }
     }, 16);
   }
@@ -486,6 +526,22 @@ document.addEventListener('DOMContentLoaded', () => {
       ease: 'power3.out',
       delay: 0.15,
       clearProps: 'all'
+    });
+
+    // Section headers smooth reveal
+    document.querySelectorAll('.section-header').forEach(header => {
+      gsap.from(header, {
+        scrollTrigger: {
+          trigger: header,
+          start: 'top 90%',
+          toggleActions: 'play none none none'
+        },
+        opacity: 0,
+        y: 22,
+        duration: 0.65,
+        ease: 'power2.out',
+        clearProps: 'all'
+      });
     });
 
     // Bento Cards Scroll Stagger with clean post-animation reset

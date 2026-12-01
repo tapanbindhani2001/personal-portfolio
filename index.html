@@ -46,16 +46,18 @@
   }
   </script>
 
-  <!-- Favicon -->
+  <!-- Favicon & Browser Theme -->
+  <meta name="theme-color" content="#07090e" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><defs><linearGradient id='g' x1='0%' y1='0%' x2='100%' y2='100%'><stop offset='0%' stop-color='%237c3aed'/><stop offset='100%' stop-color='%2306b6d4'/></linearGradient></defs><rect width='100' height='100' rx='25' fill='%2307090e'/><text x='50%' y='58%' font-family='monospace' font-size='46' font-weight='bold' fill='url(%23g)' text-anchor='middle' dominant-baseline='middle'>TB</text></svg>" />
 
   <!-- Stylesheet -->
   <link rel="stylesheet" href="style.css" />
 
   <!-- Lucide Icons & GSAP CDN -->
-  <script src="https://unpkg.com/lucide@latest"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="https://unpkg.com/lucide@latest"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+  <script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+  <script defer src="main.js"></script>
 </head>
 <body>
 
@@ -154,20 +156,6 @@
             </div>
             <div class="avatar-photo-frame">
               <img src="profile.jpg" alt="Tapan Bindhani" class="avatar-img" />
-            </div>
-
-            <!-- Floating Tech Badges -->
-            <div class="floating-tech-chip chip-top-left" aria-hidden="true">
-              <span class="chip-dot chip-dot-purple"></span>
-              <span>Java 21 · Spring Boot</span>
-            </div>
-            <div class="floating-tech-chip chip-bottom-right" aria-hidden="true">
-              <span class="chip-dot chip-dot-cyan"></span>
-              <span>Go · Temporal.io</span>
-            </div>
-            <div class="floating-tech-chip chip-bottom-left" aria-hidden="true">
-              <span class="chip-dot chip-dot-emerald"></span>
-              <span>RabbitMQ · Redis</span>
             </div>
           </div>
         </div>
@@ -715,8 +703,5 @@
   <button id="back-to-top" class="back-to-top" aria-label="Back to top">
     <i data-lucide="arrow-up" style="width:18px;height:18px;"></i>
   </button>
-
-  <!-- Main JavaScript with GSAP & Spotlight physics -->
-  <script src="main.js"></script>
 </body>
 </html>

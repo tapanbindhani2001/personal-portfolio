@@ -83,9 +83,13 @@ body {
   background-color: var(--bg);
   color: var(--text-main);
   line-height: 1.6;
-  overflow-x: hidden;
   position: relative;
   transition: background-color var(--transition), color var(--transition);
+}
+
+section[id],
+header[id] {
+  scroll-margin-top: 84px;
 }
 
 ::selection {
@@ -217,7 +221,7 @@ img {
   height: 100%;
   box-sizing: border-box;
   align-self: stretch;
-  transition: border-color var(--transition), transform var(--transition), box-shadow var(--transition);
+  transition: border-color var(--transition), transform 0.14s ease-out, box-shadow var(--transition);
   box-shadow: var(--shadow-sm);
 }
 
@@ -721,6 +725,15 @@ img {
   color: var(--primary-light);
   margin-bottom: 20px;
   font-size: 1.3rem;
+  transition: transform var(--spring), background var(--transition), border-color var(--transition);
+}
+[data-theme="light"] .bento-icon-badge {
+  color: var(--primary);
+}
+.bento-card:hover .bento-icon-badge {
+  transform: scale(1.08) rotate(-4deg);
+  background: rgba(124, 58, 237, 0.2);
+  border-color: rgba(124, 58, 237, 0.45);
 }
 .bento-title {
   font-size: 1.25rem;
@@ -849,10 +862,17 @@ img {
   border: 1px solid rgba(124, 58, 237, 0.35);
   color: var(--primary-light);
 }
+[data-theme="light"] .badge-pro,
+[data-theme="light"] .section-tag {
+  color: var(--primary);
+}
 .badge-personal {
   background: rgba(6, 182, 212, 0.12);
   border: 1px solid rgba(6, 182, 212, 0.3);
   color: var(--accent-light);
+}
+[data-theme="light"] .badge-personal {
+  color: #0e7490;
 }
 
 .project-title {
@@ -1528,106 +1548,79 @@ html, body {
   }
 }
 
-/* ═══════════════════════════════════════════════════════
-   ENHANCED ANIMATIONS, FLOATING CHIPS, MARQUEE & TERMINAL
-═══════════════════════════════════════════════════════ */
+/* ═══════════════════════════════════════════
+   ENHANCED ANIMATIONS, MARQUEE & TERMINAL
+═══════════════════════════════════════════ */
 
-/* ── Floating Tech Chips around Hero Avatar ── */
-.floating-tech-chip {
-  position: absolute;
-  z-index: 4;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 7px 13px;
-  border-radius: var(--radius-full);
-  background: rgba(13, 17, 26, 0.88);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid var(--border-light);
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+/* ── Animated Gradient Shimmer on Hero Name ── */
+.hero-headline .gradient-text {
+  background: linear-gradient(120deg, #7c3aed 0%, #06b6d4 45%, #a78bfa 75%, #7c3aed 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: gradient-flow 7s ease-in-out infinite;
+}
+@keyframes gradient-flow {
+  0%, 100% { background-position: 0% center; }
+  50% { background-position: 100% center; }
+}
+
+/* ── Button & Action Icon Micro-Motion ── */
+.btn-primary svg,
+.btn-architecture svg,
+.project-link-btn svg {
+  transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.btn-primary:hover svg {
+  transform: translateX(4px);
+}
+.btn-architecture:hover svg,
+.project-link-btn:hover svg {
+  transform: translate(2px, -2px);
+}
+
+/* ── Featured Project Top Gradient Accent ── */
+.project-card.featured-card {
+  border-top: 2px solid rgba(124, 58, 237, 0.55);
+}
+
+/* ── Modal Typography & Light-Mode Contrast ── */
+.modal-subtitle {
   font-family: var(--font-mono);
-  font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--text-main);
-  white-space: nowrap;
-  pointer-events: none;
+  font-size: 0.85rem;
+  color: var(--accent-light);
 }
-[data-theme="light"] .floating-tech-chip {
-  background: rgba(255, 255, 255, 0.92);
-  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.1);
+[data-theme="light"] .modal-subtitle {
+  color: #0e7490;
 }
-.chip-dot {
+.modal-section-heading {
+  font-size: 0.95rem;
+  font-weight: 700;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.modal-icon-primary { color: var(--primary-light); }
+.modal-icon-amber { color: var(--amber); }
+.modal-icon-accent { color: var(--accent-light); }
+[data-theme="light"] .modal-icon-primary { color: var(--primary); }
+[data-theme="light"] .modal-icon-accent { color: #0e7490; }
+
+/* ── Syntax-Highlighted Mini Terminal ── */
+.t-prompt { color: #a78bfa; font-weight: 700; }
+.t-key { color: #67e8f9; }
+.t-val { color: #e2e8f0; }
+.t-ok { color: #10b981; font-weight: 700; }
+.t-cursor {
+  display: inline-block;
   width: 7px;
-  height: 7px;
-  border-radius: 50%;
-}
-.chip-dot-purple {
-  background: var(--primary-light);
-  box-shadow: 0 0 8px var(--primary-light);
-}
-.chip-dot-cyan {
+  height: 1.05em;
+  vertical-align: -2px;
+  margin-left: 2px;
   background: var(--accent-light);
-  box-shadow: 0 0 8px var(--accent-light);
-}
-.chip-dot-emerald {
-  background: var(--emerald);
-  box-shadow: 0 0 8px var(--emerald);
-}
-
-.chip-top-left {
-  top: 12px;
-  left: -34px;
-  animation: float-chip-a 5s ease-in-out infinite;
-}
-.chip-bottom-right {
-  bottom: 24px;
-  right: -36px;
-  animation: float-chip-b 5.6s ease-in-out infinite;
-}
-.chip-bottom-left {
-  bottom: -14px;
-  left: -12px;
-  animation: float-chip-c 6.2s ease-in-out infinite;
-}
-
-@keyframes float-chip-a {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
-}
-@keyframes float-chip-b {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(8px); }
-}
-@keyframes float-chip-c {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
-}
-
-@media (max-width: 960px) {
-  .chip-top-left {
-    top: -6px;
-    left: -26px;
-  }
-  .chip-bottom-right {
-    bottom: 10px;
-    right: -24px;
-  }
-  .chip-bottom-left {
-    display: none;
-  }
-}
-@media (max-width: 480px) {
-  .floating-tech-chip {
-    font-size: 0.64rem;
-    padding: 5px 10px;
-  }
-  .chip-top-left {
-    left: -14px;
-  }
-  .chip-bottom-right {
-    right: -14px;
-  }
+  animation: blink 0.9s steps(1) infinite;
 }
 
 /* ── Infinite Tech Stack Marquee ── */
